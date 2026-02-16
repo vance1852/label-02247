@@ -29,17 +29,36 @@
         </template>
       </a-list>
     </div>
+
+    <!-- 公告详情弹窗 -->
+    <a-modal
+      v-model:open="detailVisible"
+      :title="currentNotice.title"
+      :footer="null"
+      width="700px"
+    >
+      <div class="notice-detail">
+        <div class="detail-meta">
+          <span><UserOutlined /> {{ currentNotice.author }}</span>
+          <span><ClockCircleOutlined /> {{ currentNotice.time }}</span>
+          <span><EyeOutlined /> {{ currentNotice.views }} 次阅读</span>
+        </div>
+        <a-divider />
+        <div class="detail-content">{{ currentNotice.content }}</div>
+      </div>
+    </a-modal>
   </div>
 </template>
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { message } from 'ant-design-vue'
 import { UserOutlined, ClockCircleOutlined, EyeOutlined } from '@ant-design/icons-vue'
-import { getNoticeList } from '@/api/notice'
+import { getNoticeList, getNoticeDetail } from '@/api/notice'
 
 const loading = ref(false)
 const noticeList = ref([])
+const detailVisible = ref(false)
+const currentNotice = ref({})
 
 const fetchData = async () => {
   loading.value = true
@@ -49,9 +68,9 @@ const fetchData = async () => {
       ...item,
       time: item.createTime?.split('T')[0] || '',
       author: item.author || '系统',
-      views: item.viewCount || 0,
+      views: item.views || 0,
       isTop: item.isTop === 1,
-      summary: item.content?.substring(0, 100) || ''
+      summary: item.content?.substring(0, 100) + (item.content?.length > 100 ? '...' : '') || ''
     }))
   } catch (error) {
     console.error('获取公告列表失败:', error)
@@ -60,8 +79,21 @@ const fetchData = async () => {
   }
 }
 
-const viewDetail = (item) => {
-  message.warning('该功能暂未实现')
+const viewDetail = async (item) => {
+  try {
+    const detail = await getNoticeDetail(item.id)
+    currentNotice.value = {
+      ...detail,
+      time: detail.createTime?.split('T')[0] || '',
+      author: detail.author || '系统',
+      views: detail.views || 0
+    }
+    detailVisible.value = true
+    // 刷新列表以更新阅读次数
+    fetchData()
+  } catch (error) {
+    console.error('获取公告详情失败:', error)
+  }
 }
 
 onMounted(() => {
@@ -77,40 +109,67 @@ onMounted(() => {
     box-shadow: $box-shadow-md;
     padding: $spacing-lg;
   }
-
   .notice-title-row {
     display: flex;
     align-items: center;
     gap: $spacing-sm;
   }
-
   .notice-title {
     font-size: $font-size-lg;
     color: $text-color-primary;
     font-weight: 500;
-
-    &:hover {
-      color: $primary-color;
-    }
+    &:hover { color: $primary-color; }
   }
-
   .notice-meta {
     display: flex;
     gap: $spacing-lg;
     font-size: $font-size-sm;
     color: $text-color-secondary;
-
+    margin-top: $spacing-xs;
     span {
       display: flex;
       align-items: center;
-      gap: $spacing-xs;
+      gap: 6px;
     }
   }
-
   .notice-content {
     color: $text-color-regular;
     line-height: 1.6;
     margin-top: $spacing-sm;
+  }
+}
+</style>
+
+<!-- Modal 内容渲染在 body 下，需要非 scoped 样式 -->
+<style lang="scss">
+@import '@/assets/styles/variables.scss';
+
+.notice-detail {
+  .detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-lg;
+    font-size: $font-size-sm;
+    color: $text-color-secondary;
+    padding: $spacing-sm 0 $spacing-md;
+    
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      
+      .anticon {
+        font-size: 14px;
+      }
+    }
+  }
+  
+  .detail-content {
+    color: $text-color-primary;
+    font-size: $font-size-md;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    padding: $spacing-md 0;
   }
 }
 </style>

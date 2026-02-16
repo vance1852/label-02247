@@ -13,7 +13,7 @@
               <div class="cover-placeholder">
                 <ReadOutlined />
               </div>
-              <div class="course-progress">
+              <div class="course-progress" v-if="course.progress > 0">
                 <a-progress :percent="course.progress" :show-info="false" size="small" />
               </div>
             </div>
@@ -29,6 +29,30 @@
         </a-col>
       </a-row>
     </a-spin>
+
+    <!-- 课程详情弹窗 -->
+    <a-modal
+      v-model:open="detailVisible"
+      :title="currentCourse.title"
+      width="600px"
+      @ok="startLearning"
+      okText="开始学习"
+    >
+      <div class="course-detail">
+        <div class="detail-cover">
+          <div class="cover-placeholder large">
+            <ReadOutlined />
+          </div>
+        </div>
+        <a-descriptions :column="2" bordered size="small">
+          <a-descriptions-item label="课程分类">{{ currentCourse.category }}</a-descriptions-item>
+          <a-descriptions-item label="课程时长">{{ currentCourse.duration }}</a-descriptions-item>
+          <a-descriptions-item label="学习人数">{{ currentCourse.students }}人</a-descriptions-item>
+          <a-descriptions-item label="学习进度">{{ currentCourse.progress }}%</a-descriptions-item>
+          <a-descriptions-item label="课程简介" :span="2">{{ currentCourse.description }}</a-descriptions-item>
+        </a-descriptions>
+      </div>
+    </a-modal>
   </div>
 </template>
 
@@ -36,10 +60,12 @@
 import { ref, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
 import { ReadOutlined, ClockCircleOutlined, UserOutlined } from '@ant-design/icons-vue'
-import { getCourseList } from '@/api/course'
+import { getCourseList, getCourseDetail } from '@/api/course'
 
 const loading = ref(false)
 const courseList = ref([])
+const detailVisible = ref(false)
+const currentCourse = ref({})
 
 const fetchData = async () => {
   loading.value = true
@@ -58,8 +84,25 @@ const fetchData = async () => {
   }
 }
 
-const viewCourse = (course) => {
-  message.warning('该功能暂未实现')
+const viewCourse = async (course) => {
+  try {
+    const detail = await getCourseDetail(course.id)
+    currentCourse.value = {
+      ...detail,
+      duration: detail.duration || '未知',
+      students: detail.students || 0,
+      progress: detail.progress || 0,
+      category: detail.category || '未分类'
+    }
+    detailVisible.value = true
+  } catch (error) {
+    console.error('获取课程详情失败:', error)
+  }
+}
+
+const startLearning = () => {
+  message.success('开始学习课程：' + currentCourse.value.title)
+  detailVisible.value = false
 }
 
 onMounted(() => {
@@ -76,17 +119,14 @@ onMounted(() => {
     overflow: hidden;
     cursor: pointer;
     transition: transform $transition-fast, box-shadow $transition-fast;
-
     &:hover {
       transform: translateY(-4px);
       box-shadow: $box-shadow-lg;
     }
-
     .course-cover {
       position: relative;
       height: 140px;
       background: linear-gradient(135deg, $primary-color, #40a9ff);
-
       .cover-placeholder {
         height: 100%;
         display: flex;
@@ -95,7 +135,6 @@ onMounted(() => {
         font-size: 48px;
         color: rgba(255, 255, 255, 0.5);
       }
-
       .course-progress {
         position: absolute;
         bottom: 0;
@@ -104,10 +143,8 @@ onMounted(() => {
         padding: 0 $spacing-sm;
       }
     }
-
     .course-info {
       padding: $spacing-md;
-
       .course-title {
         font-size: $font-size-md;
         font-weight: 600;
@@ -117,7 +154,6 @@ onMounted(() => {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-
       .course-desc {
         font-size: $font-size-sm;
         color: $text-color-secondary;
@@ -126,18 +162,32 @@ onMounted(() => {
         text-overflow: ellipsis;
         white-space: nowrap;
       }
-
       .course-meta {
         display: flex;
         justify-content: space-between;
         font-size: $font-size-xs;
         color: $text-color-placeholder;
-
         span {
           display: flex;
           align-items: center;
           gap: $spacing-xs;
         }
+      }
+    }
+  }
+  .course-detail {
+    .detail-cover {
+      height: 180px;
+      background: linear-gradient(135deg, $primary-color, #40a9ff);
+      border-radius: $border-radius-md;
+      margin-bottom: $spacing-lg;
+      .cover-placeholder.large {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 64px;
+        color: rgba(255, 255, 255, 0.5);
       }
     }
   }
