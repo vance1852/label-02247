@@ -1,0 +1,57 @@
+# Frontend
+node_modules/
+dist/
+.pnp
+.pnp.js
+*.local
+
+# Backend
+target/
+*.class
+*.jar
+*.war
+*.log
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Cache
+.cache/
+.parcel-cache/
+.eslintcache
+*.tsbuildinfo
+
+# Test
+coverage/
+
+# Docker
+mysql_data/
+
+# Misc
+*.bak
+*.tmp
+*.temp

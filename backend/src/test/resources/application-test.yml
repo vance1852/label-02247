@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:oa_elearning_test;DB_CLOSE_DELAY=-1;MODE=MySQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password: 
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-h2.sql
+      data-locations: classpath:data-h2.sql
+  h2:
+    console:
+      enabled: true
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+jwt:
+  secret: OaElearningSecretKey2024VeryLongSecretKeyForJwtToken
+  expiration: 86400000
+
+logging:
+  level:
+    com.oa: debug
