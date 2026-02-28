@@ -215,7 +215,7 @@ const handleLogin = async () => {
     message.success('登录成功，欢迎回来！')
     router.push('/')
   } catch (error) {
-    message.error('登录失败，请检查账号密码')
+    // 错误提示已由响应拦截器处理
   } finally {
     loading.value = false
   }
