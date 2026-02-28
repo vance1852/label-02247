@@ -22,13 +22,12 @@ public class CourseService extends ServiceImpl<CourseMapper, Course> {
         List<Course> courses = list();
         
         for (Course course : courses) {
-            StudyRecord record = new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<StudyRecord>() {{
-                eq(StudyRecord::getUserId, userId);
-                eq(StudyRecord::getCourseId, course.getId());
-            }}.getEntity();
+            StudyRecord record = studyRecordMapper.selectOne(
+                new com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper<StudyRecord>()
+                    .eq(StudyRecord::getUserId, userId)
+                    .eq(StudyRecord::getCourseId, course.getId()));
             
-            // 简化查询
-            course.setProgress(0);
+            course.setProgress(record != null && record.getProgress() != null ? record.getProgress() : 0);
         }
         
         return courses;
