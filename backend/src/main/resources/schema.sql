@@ -87,6 +87,41 @@ CREATE TABLE IF NOT EXISTS study_exam (
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) COMMENT '考试表';
 
+-- 考试题目表
+CREATE TABLE IF NOT EXISTS study_exam_question (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    exam_id BIGINT NOT NULL COMMENT '考试ID',
+    type VARCHAR(20) NOT NULL COMMENT '题目类型: single/multiple/judge',
+    content TEXT NOT NULL COMMENT '题目内容',
+    options TEXT COMMENT '选项(JSON格式)',
+    answer TEXT NOT NULL COMMENT '正确答案',
+    score INT DEFAULT 0 COMMENT '分值',
+    sort_order INT DEFAULT 0 COMMENT '排序',
+    deleted TINYINT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) COMMENT '考试题目表';
+
+-- 考试答题记录表
+CREATE TABLE IF NOT EXISTS study_exam_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    exam_id BIGINT NOT NULL COMMENT '考试ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    answers TEXT COMMENT '用户答案(JSON格式)',
+    score INT DEFAULT 0 COMMENT '得分',
+    total_score INT DEFAULT 0 COMMENT '总分',
+    pass_score INT DEFAULT 0 COMMENT '及格分',
+    is_passed TINYINT DEFAULT 0 COMMENT '是否及格',
+    start_time DATETIME COMMENT '开始时间',
+    submit_time DATETIME COMMENT '提交时间',
+    duration INT COMMENT '用时(秒)',
+    status VARCHAR(20) DEFAULT 'pending' COMMENT '状态: pending/submitted',
+    deleted TINYINT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_exam_user (exam_id, user_id)
+) COMMENT '考试答题记录表';
+
 -- 日程表
 CREATE TABLE IF NOT EXISTS oa_schedule (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',

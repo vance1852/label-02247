@@ -28,9 +28,11 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { message } from 'ant-design-vue'
+import { useRouter } from 'vue-router'
+import { message, Modal } from 'ant-design-vue'
 import { getExamList } from '@/api/exam'
 
+const router = useRouter()
 const loading = ref(false)
 const examList = ref([])
 
@@ -73,11 +75,19 @@ const fetchData = async () => {
 }
 
 const startExam = (record) => {
-  message.warning('该功能暂未实现')
+  Modal.confirm({
+    title: '确认开始考试',
+    content: `您确定要开始「${record.name}」考试吗？考试开始后将进入计时状态，请确保您有足够的时间完成考试。`,
+    okText: '开始考试',
+    cancelText: '取消',
+    onOk: () => {
+      router.push(`/study/exam/${record.id}/paper`)
+    }
+  })
 }
 
 const viewResult = (record) => {
-  message.warning('该功能暂未实现')
+  router.push(`/study/exam/${record.id}/result`)
 }
 
 onMounted(() => {
