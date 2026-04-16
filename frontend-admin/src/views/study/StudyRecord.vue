@@ -27,6 +27,27 @@
     </a-row>
 
     <div class="card" style="margin-top: 16px">
+      <h3 class="card-title">考试成绩</h3>
+      <a-table :columns="examColumns" :data-source="examRecords" :loading="loading" row-key="id" :pagination="false">
+        <template #bodyCell="{ column, record }">
+          <template v-if="column.key === 'score'">
+            <span :class="{ 'score-passed': record.isPassed, 'score-failed': !record.isPassed }">
+              {{ record.score }}分
+            </span>
+          </template>
+          <template v-if="column.key === 'isPassed'">
+            <a-tag :color="record.isPassed ? 'green' : 'red'">
+              {{ record.isPassed ? '通过' : '未通过' }}
+            </a-tag>
+          </template>
+          <template v-if="column.key === 'action'">
+            <a-button type="link" size="small" @click="viewExamResult(record)">查看详情</a-button>
+          </template>
+        </template>
+      </a-table>
+    </div>
+
+    <div class="card" style="margin-top: 16px">
       <h3 class="card-title">最近学习</h3>
       <a-timeline>
         <a-timeline-item v-for="record in recentRecords" :key="record.id" :color="record.color">
@@ -40,18 +61,34 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { getStudyStats, getRecentRecords } from '@/api/studyRecord'
+import { getExamRecords } from '@/api/exam'
 
+const router = useRouter()
+const loading = ref(false)
 const totalHours = ref(0)
 const completedCourses = ref(0)
 const avgScore = ref(0)
 const recentRecords = ref([])
+const examRecords = ref([])
+
+const examColumns = [
+  { title: '考试名称', dataIndex: 'examName', key: 'examName' },
+  { title: '得分', dataIndex: 'score', key: 'score', width: 100 },
+  { title: '总分', dataIndex: 'totalScore', key: 'totalScore', width: 80 },
+  { title: '是否通过', dataIndex: 'isPassed', key: 'isPassed', width: 100 },
+  { title: '提交时间', dataIndex: 'submitTimeText', key: 'submitTime', width: 160 },
+  { title: '操作', key: 'action', width: 100 }
+]
 
 const fetchData = async () => {
+  loading.value = true
   try {
-    const [stats, records] = await Promise.all([
+    const [stats, records, examData] = await Promise.all([
       getStudyStats(),
-      getRecentRecords(5)
+      getRecentRecords(5),
+      getExamRecords()
     ])
     
     totalHours.value = stats.totalHours || 0
@@ -66,9 +103,20 @@ const fetchData = async () => {
       time: item.lastStudyTime?.replace('T', ' ').substring(0, 16) || '',
       color: item.progress >= 100 ? 'green' : 'blue'
     }))
+
+    examRecords.value = (examData || []).map(item => ({
+      ...item,
+      submitTimeText: item.submitTime?.replace('T', ' ').substring(0, 16) || ''
+    }))
   } catch (error) {
     console.error('获取学习记录失败:', error)
+  } finally {
+    loading.value = false
   }
+}
+
+const viewExamResult = (record) => {
+  router.push(`/study/exam/${record.examId}/result`)
 }
 
 onMounted(() => {
@@ -120,6 +168,16 @@ onMounted(() => {
     margin: 0;
     font-size: $font-size-xs;
     color: $text-color-secondary;
+  }
+
+  .score-passed {
+    color: #52c41a;
+    font-weight: 600;
+  }
+
+  .score-failed {
+    color: #ff4d4f;
+    font-weight: 600;
   }
 }
 </style>

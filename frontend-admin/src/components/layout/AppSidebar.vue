@@ -45,6 +45,10 @@
           <template #icon><HistoryOutlined /></template>
           <span>学习记录</span>
         </a-menu-item>
+        <a-menu-item key="StudyExamManage">
+          <template #icon><SettingOutlined /></template>
+          <span>考试管理</span>
+        </a-menu-item>
       </a-sub-menu>
 
       <a-sub-menu key="gov">
@@ -80,6 +84,7 @@ import {
   BookOutlined,
   FormOutlined,
   HistoryOutlined,
+  SettingOutlined,
   BankOutlined,
   FileTextOutlined,
   CompassOutlined,
@@ -110,6 +115,7 @@ const routeMap = {
   StudyCourse: '/study/course',
   StudyExam: '/study/exam',
   StudyRecord: '/study/record',
+  StudyExamManage: '/study/exam/manage',
   GovPolicy: '/gov/policy',
   GovGuide: '/gov/guide',
   GovApply: '/gov/apply'
