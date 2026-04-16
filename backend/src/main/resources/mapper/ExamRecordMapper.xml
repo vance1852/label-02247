@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.oa.mapper.ExamRecordMapper">
+
+    <select id="selectByUserIdAndExamId" resultType="com.oa.entity.ExamRecord">
+        SELECT * FROM study_exam_record 
+        WHERE user_id = #{userId} AND exam_id = #{examId} AND deleted = 0
+    </select>
+
+    <select id="selectByUserId" resultType="com.oa.entity.ExamRecord">
+        SELECT er.*, e.name as examName, e.duration 
+        FROM study_exam_record er
+        LEFT JOIN study_exam e ON er.exam_id = e.id
+        WHERE er.user_id = #{userId} AND er.deleted = 0
+        ORDER BY er.submit_time DESC
+    </select>
+
+</mapper>

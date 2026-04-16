@@ -29,8 +29,10 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { message } from 'ant-design-vue'
+import { useRouter } from 'vue-router'
 import { getExamList } from '@/api/exam'
 
+const router = useRouter()
 const loading = ref(false)
 const examList = ref([])
 
@@ -73,11 +75,11 @@ const fetchData = async () => {
 }
 
 const startExam = (record) => {
-  message.warning('该功能暂未实现')
+  router.push(`/study/exam/take/${record.id}`)
 }
 
 const viewResult = (record) => {
-  message.warning('该功能暂未实现')
+  router.push(`/study/exam/take/${record.id}?viewResult=1`)
 }
 
 onMounted(() => {

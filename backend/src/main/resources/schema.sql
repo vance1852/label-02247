@@ -87,6 +87,38 @@ CREATE TABLE IF NOT EXISTS study_exam (
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) COMMENT '考试表';
 
+-- 考试题目表
+CREATE TABLE IF NOT EXISTS study_exam_question (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    exam_id BIGINT NOT NULL COMMENT '所属考试ID',
+    type VARCHAR(20) NOT NULL COMMENT '题目类型: single(单选)/multiple(多选)/judge(判断)',
+    content TEXT NOT NULL COMMENT '题目内容',
+    options TEXT COMMENT '选项(JSON格式，单选多选使用)',
+    answer VARCHAR(200) NOT NULL COMMENT '正确答案',
+    score INT DEFAULT 0 COMMENT '分值',
+    sort INT DEFAULT 0 COMMENT '排序',
+    deleted TINYINT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) COMMENT '考试题目表';
+
+-- 考试记录表
+CREATE TABLE IF NOT EXISTS study_exam_record (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    exam_id BIGINT NOT NULL COMMENT '考试ID',
+    score INT DEFAULT 0 COMMENT '得分',
+    is_passed TINYINT DEFAULT 0 COMMENT '是否及格: 0否 1是',
+    answers TEXT COMMENT '用户答案(JSON格式)',
+    start_time DATETIME COMMENT '开始时间',
+    submit_time DATETIME COMMENT '提交时间',
+    status VARCHAR(20) DEFAULT 'in_progress' COMMENT '状态: in_progress(进行中)/submitted(已提交)/timeout(超时提交)',
+    deleted TINYINT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_user_exam (user_id, exam_id)
+) COMMENT '考试记录表';
+
 -- 日程表
 CREATE TABLE IF NOT EXISTS oa_schedule (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
