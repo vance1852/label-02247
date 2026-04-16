@@ -41,6 +41,7 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { getStudyStats, getRecentRecords } from '@/api/studyRecord'
+import { getMyExamRecords } from '@/api/exam'
 
 const totalHours = ref(0)
 const completedCourses = ref(0)
@@ -49,23 +50,47 @@ const recentRecords = ref([])
 
 const fetchData = async () => {
   try {
-    const [stats, records] = await Promise.all([
+    const [stats, records, examRecords] = await Promise.all([
       getStudyStats(),
-      getRecentRecords(5)
+      getRecentRecords(10),
+      getMyExamRecords()
     ])
     
     totalHours.value = stats.totalHours || 0
     completedCourses.value = stats.completedCourses || 0
-    avgScore.value = stats.avgScore || 0
     
-    recentRecords.value = (records || []).map(item => ({
-      id: item.id,
+    // 计算平均考试成绩
+    if (examRecords && examRecords.length > 0) {
+      const totalScore = examRecords.reduce((sum, record) => sum + (record.score || 0), 0)
+      avgScore.value = Math.round(totalScore / examRecords.length)
+    } else {
+      avgScore.value = 0
+    }
+    
+    // 处理课程记录
+    const courseRecords = (records || []).map(item => ({
+      id: `course_${item.id}`,
       title: item.progress >= 100 
         ? `完成《${item.courseTitle}》全部课程`
         : `学习《${item.courseTitle}》进度${item.progress}%`,
       time: item.lastStudyTime?.replace('T', ' ').substring(0, 16) || '',
-      color: item.progress >= 100 ? 'green' : 'blue'
+      color: item.progress >= 100 ? 'green' : 'blue',
+      timestamp: item.lastStudyTime ? new Date(item.lastStudyTime).getTime() : 0
     }))
+    
+    // 处理考试记录
+    const examRecordList = (examRecords || []).map(item => ({
+      id: `exam_${item.id}`,
+      title: `参加《${item.examName}》考试，得分${item.score}分，${item.isPassed ? '通过' : '未通过'}`,
+      time: item.submitTime?.replace('T', ' ').substring(0, 16) || '',
+      color: item.isPassed ? 'green' : 'red',
+      timestamp: item.submitTime ? new Date(item.submitTime).getTime() : 0
+    }))
+    
+    // 合并并按时间倒序排序
+    const allRecords = [...courseRecords, ...examRecordList]
+    allRecords.sort((a, b) => b.timestamp - a.timestamp)
+    recentRecords.value = allRecords.slice(0, 10)
   } catch (error) {
     console.error('获取学习记录失败:', error)
   }
