@@ -28,9 +28,11 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { message } from 'ant-design-vue'
+import { useRouter } from 'vue-router'
+import { message, Modal } from 'ant-design-vue'
 import { getExamList } from '@/api/exam'
 
+const router = useRouter()
 const loading = ref(false)
 const examList = ref([])
 
@@ -38,6 +40,7 @@ const columns = [
   { title: '考试名称', dataIndex: 'name', key: 'name' },
   { title: '考试时长', dataIndex: 'durationText', key: 'duration', width: 100 },
   { title: '总分', dataIndex: 'totalScore', key: 'totalScore', width: 80 },
+  { title: '我的成绩', dataIndex: 'scoreText', key: 'score', width: 100 },
   { title: '截止时间', dataIndex: 'deadlineText', key: 'deadline', width: 120 },
   { title: '状态', dataIndex: 'status', key: 'status', width: 100 },
   { title: '操作', key: 'action', width: 120 }
@@ -63,7 +66,8 @@ const fetchData = async () => {
       durationText: item.duration ? `${item.duration}分钟` : '未知',
       deadlineText: item.deadline?.split('T')[0] || '',
       statusText: statusMap[item.status]?.text || item.statusText || '未知',
-      status: statusMap[item.status]?.status || item.status || 'upcoming'
+      status: statusMap[item.status]?.status || item.status || 'upcoming',
+      scoreText: item.score !== undefined && item.score !== null ? `${item.score}分` : '-'
     }))
   } catch (error) {
     console.error('获取考试列表失败:', error)
@@ -73,11 +77,19 @@ const fetchData = async () => {
 }
 
 const startExam = (record) => {
-  message.warning('该功能暂未实现')
+  Modal.confirm({
+    title: '确认开始考试',
+    content: `您确定要开始"${record.name}"吗？考试开始后将计时，中途退出视为自动交卷。`,
+    okText: '开始考试',
+    cancelText: '取消',
+    onOk: () => {
+      router.push(`/study/exam/take/${record.id}`)
+    }
+  })
 }
 
 const viewResult = (record) => {
-  message.warning('该功能暂未实现')
+  router.push(`/study/exam/result/${record.id}`)
 }
 
 onMounted(() => {

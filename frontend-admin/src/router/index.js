@@ -46,6 +46,18 @@ const routes = [
         meta: { title: '考试中心', icon: 'FormOutlined' }
       },
       {
+        path: 'study/exam/take/:id',
+        name: 'TakeExam',
+        component: () => import('@/views/study/TakeExam.vue'),
+        meta: { title: '答题', hidden: true }
+      },
+      {
+        path: 'study/exam/result/:id',
+        name: 'ExamResult',
+        component: () => import('@/views/study/ExamResult.vue'),
+        meta: { title: '考试成绩', hidden: true }
+      },
+      {
         path: 'study/record',
         name: 'StudyRecord',
         component: () => import('@/views/study/StudyRecord.vue'),

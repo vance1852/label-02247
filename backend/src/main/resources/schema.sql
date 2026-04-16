@@ -87,6 +87,35 @@ CREATE TABLE IF NOT EXISTS study_exam (
     update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) COMMENT '考试表';
 
+-- 考试题目表
+CREATE TABLE IF NOT EXISTS study_exam_question (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    exam_id BIGINT NOT NULL COMMENT '考试ID',
+    type VARCHAR(20) NOT NULL COMMENT '题目类型: single/multiple/judge',
+    content TEXT NOT NULL COMMENT '题目内容',
+    options TEXT COMMENT '选项(JSON格式)',
+    answer VARCHAR(500) NOT NULL COMMENT '正确答案',
+    score INT DEFAULT 0 COMMENT '分值',
+    sort INT DEFAULT 0 COMMENT '排序',
+    deleted TINYINT DEFAULT 0,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) COMMENT '考试题目表';
+
+-- 考试结果表
+CREATE TABLE IF NOT EXISTS study_exam_result (
+    id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
+    exam_id BIGINT NOT NULL COMMENT '考试ID',
+    user_id BIGINT NOT NULL COMMENT '用户ID',
+    score INT DEFAULT 0 COMMENT '得分',
+    answers TEXT COMMENT '用户答案(JSON格式)',
+    status TINYINT DEFAULT 0 COMMENT '状态: 0未完成 1已完成',
+    submit_time DATETIME COMMENT '提交时间',
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_exam_user (exam_id, user_id)
+) COMMENT '考试结果表';
+
 -- 日程表
 CREATE TABLE IF NOT EXISTS oa_schedule (
     id BIGINT PRIMARY KEY AUTO_INCREMENT COMMENT 'ID',
@@ -191,10 +220,29 @@ INSERT INTO study_course (title, description, duration, category, students) VALU
 ON DUPLICATE KEY UPDATE title=title;
 
 INSERT INTO study_exam (name, duration, total_score, pass_score, deadline, status) VALUES
-('政务服务规范考试', 60, 100, 60, '2026-02-28 23:59:59', 'available'),
-('信息安全知识测试', 45, 100, 60, '2026-02-20 23:59:59', 'available'),
-('公文写作能力测评', 90, 100, 60, '2026-03-15 23:59:59', 'upcoming')
+('政务服务规范考试', 60, 100, 60, '2026-12-31 23:59:59', 'available'),
+('信息安全知识测试', 45, 100, 60, '2026-12-31 23:59:59', 'available'),
+('公文写作能力测评', 90, 100, 60, '2026-12-31 23:59:59', 'upcoming')
 ON DUPLICATE KEY UPDATE name=name;
+
+INSERT INTO study_exam_question (exam_id, type, content, options, answer, score, sort) VALUES
+(1, 'single', '政务服务的核心是什么？', '["A. 效率优先", "B. 以人民为中心", "C. 简化流程", "D. 技术创新"]', 'B', 10, 1),
+(1, 'single', '以下哪项不属于"放管服"改革内容？', '["A. 简政放权", "B. 放管结合", "C. 优化服务", "D. 增加审批"]', 'D', 10, 2),
+(1, 'multiple', '政务服务标准化包括哪些方面？', '["A. 服务流程标准化", "B. 服务环境标准化", "C. 服务用语标准化", "D. 服务质量标准化"]', 'A,B,C,D', 20, 3),
+(1, 'multiple', '以下哪些是政务服务的基本原则？', '["A. 依法依规", "B. 公开透明", "C. 公平公正", "D. 便民高效"]', 'A,B,C,D', 20, 4),
+(1, 'judge', '政务服务"只进一扇门"是指所有政务服务事项都可以在一个政务服务大厅办理。', '[]', 'true', 10, 5),
+(1, 'judge', '政务服务"最多跑一次"是指所有事项都可以一次性办结，不需要跑第二次。', '[]', 'true', 10, 6),
+(1, 'single', '政务服务"一网通办"的核心是？', '["A. 互联网+政务服务", "B. 线下窗口服务", "C. 电话咨询服务", "D. 邮件办理服务"]', 'A', 10, 7),
+(1, 'single', '以下哪个不是政务服务评价的主要指标？', '["A. 办事效率", "B. 服务态度", "C. 窗口数量", "D. 群众满意度"]', 'C', 10, 8),
+(2, 'single', '计算机病毒的主要特征不包括？', '["A. 传染性", "B. 潜伏性", "C. 破坏性", "D. 自毁性"]', 'D', 10, 1),
+(2, 'single', '以下哪种密码强度最高？', '["A. 123456", "B. password", "C. Qw123!@#", "D. admin888"]', 'C', 10, 2),
+(2, 'multiple', '信息安全三要素是？', '["A. 保密性", "B. 完整性", "C. 可用性", "D. 可追溯性"]', 'A,B,C', 20, 3),
+(2, 'multiple', '以下哪些是常见的网络攻击手段？', '["A. 钓鱼邮件", "B. 暴力破解", "C. DDoS攻击", "D. SQL注入"]', 'A,B,C,D', 20, 4),
+(2, 'judge', '为了方便记忆，可以将工作账号密码写在便签上贴在电脑旁边。', '[]', 'false', 10, 5),
+(2, 'judge', '收到可疑邮件时，应该先点击链接查看内容再判断是否安全。', '[]', 'false', 10, 6),
+(2, 'single', '以下哪种行为可能导致信息泄露？', '["A. 使用加密网络传输工作文件", "B. 定期更换密码", "C. 在公共WiFi下传输敏感文件", "D. 开启双因素认证"]', 'C', 10, 7),
+(2, 'single', '数据备份的主要目的是？', '["A. 节省存储空间", "B. 防止数据丢失", "C. 提高访问速度", "D. 便于数据共享"]', 'B', 10, 8)
+ON DUPLICATE KEY UPDATE id=id;
 
 -- 日程测试数据
 INSERT INTO oa_schedule (user_id, title, description, schedule_date, start_time, end_time, type) VALUES

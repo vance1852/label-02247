@@ -29,7 +29,7 @@
     <div class="card" style="margin-top: 16px">
       <h3 class="card-title">最近学习</h3>
       <a-timeline>
-        <a-timeline-item v-for="record in recentRecords" :key="record.id" :color="record.color">
+        <a-timeline-item v-for="record in allRecords" :key="record.id" :color="record.color">
           <p class="record-title">{{ record.title }}</p>
           <p class="record-time">{{ record.time }}</p>
         </a-timeline-item>
@@ -39,33 +39,64 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import { getStudyStats, getRecentRecords } from '@/api/studyRecord'
+import { getExamResults } from '@/api/exam'
 
 const totalHours = ref(0)
 const completedCourses = ref(0)
 const avgScore = ref(0)
 const recentRecords = ref([])
+const examResults = ref([])
+
+const allRecords = computed(() => {
+  const courseRecords = (recentRecords.value || []).map(item => ({
+    id: `course-${item.id}`,
+    title: item.progress >= 100 
+      ? `完成《${item.courseTitle}》全部课程`
+      : `学习《${item.courseTitle}》进度${item.progress}%`,
+    time: item.lastStudyTime?.replace('T', ' ').substring(0, 16) || '',
+    color: item.progress >= 100 ? 'green' : 'blue',
+    type: 'course'
+  }))
+
+  const examRecords = (examResults.value || []).map(item => ({
+    id: `exam-${item.id}`,
+    title: `参加"${item.examName || '考试'}"，得分：${item.score}分`,
+    time: item.submitTime?.replace('T', ' ').substring(0, 16) || '',
+    color: item.score >= 60 ? 'green' : 'red',
+    type: 'exam'
+  }))
+
+  return [...courseRecords, ...examRecords].sort((a, b) => {
+    return new Date(b.time) - new Date(a.time)
+  }).slice(0, 10)
+})
+
+const calculatedAvgScore = computed(() => {
+  if (examResults.value.length === 0) return 0
+  const total = examResults.value.reduce((sum, item) => sum + (item.score || 0), 0)
+  return Math.round(total / examResults.value.length)
+})
 
 const fetchData = async () => {
   try {
-    const [stats, records] = await Promise.all([
+    const [stats, records, exams] = await Promise.all([
       getStudyStats(),
-      getRecentRecords(5)
+      getRecentRecords(5),
+      getExamResults()
     ])
     
     totalHours.value = stats.totalHours || 0
     completedCourses.value = stats.completedCourses || 0
-    avgScore.value = stats.avgScore || 0
+    avgScore.value = stats.avgScore || calculatedAvgScore.value
     
-    recentRecords.value = (records || []).map(item => ({
-      id: item.id,
-      title: item.progress >= 100 
-        ? `完成《${item.courseTitle}》全部课程`
-        : `学习《${item.courseTitle}》进度${item.progress}%`,
-      time: item.lastStudyTime?.replace('T', ' ').substring(0, 16) || '',
-      color: item.progress >= 100 ? 'green' : 'blue'
-    }))
+    recentRecords.value = records || []
+    examResults.value = exams || []
+
+    if (avgScore.value === 0 && examResults.value.length > 0) {
+      avgScore.value = calculatedAvgScore.value
+    }
   } catch (error) {
     console.error('获取学习记录失败:', error)
   }
